@@ -123,7 +123,38 @@ footer a{color:var(--felt)}
 .link{border:0;background:none;color:var(--muted);text-decoration:underline;margin-top:16px;font-size:18px;min-height:48px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:6000;width:100%;height:100%}
 .toast{position:fixed;left:50%;top:calc(84px + env(safe-area-inset-top));transform:translateX(-50%);background:#fff;color:var(--ink);padding:14px 24px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:7000;font-size:19px;max-width:90vw;text-align:center;font-family:var(--fun)}
-@media (max-width:700px){.sheet{grid-template-columns:1fr}.prev{min-height:200px}.prev img{max-height:34vh}.bar button span.lbl{display:none}.deco.hide-sm{display:none}}
+@media (max-width:700px){
+  .sheet{grid-template-columns:1fr}.prev{min-height:180px;padding:16px}.prev img{max-height:30vh}.deco.hide-sm{display:none}
+  /* puzzle toolbar: Home and progress on one row, the four tools underneath with their labels */
+  .bar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+  .tools{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .tools button{flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:6px 2px;border-radius:16px;font-size:14px;line-height:1.1;text-align:center}
+  .progress{font-size:17px}
+}
+@media (max-width:600px){
+  body{font-size:17px}
+  .deco{display:none}
+  .band{padding:calc(24px + env(safe-area-inset-top)) 0 54px}
+  h1{font-size:36px}
+  .lede{font-size:18px;margin-bottom:18px}
+  #q{flex-basis:100%;font-size:19px;min-height:58px}
+  form .big{flex:1 1 100%}
+  .chips{gap:8px;margin-top:16px}
+  .chips button{font-size:17px;min-height:44px;padding:6px 16px}
+  .chips button:nth-child(n+7){display:none}
+  .card{min-height:84px;padding:12px 16px;gap:14px}
+  .card b{font-size:21px}.card small{font-size:15px}
+  .card svg{width:46px;height:46px}.card img{width:70px;height:54px}
+  .results{gap:16px 12px}
+  .results button{padding:6px 6px 16px}
+  .opts{padding:20px}
+  .opts h2{font-size:27px;margin-bottom:12px}
+  .counts{gap:8px}
+  .counts button{min-height:62px;padding:8px 12px}
+  .counts b{font-size:22px}
+  .win h2{font-size:42px}
+  .overlay{padding:12px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -142,7 +173,7 @@ footer a{color:var(--felt)}
       <h1>Grandma Karen's Jigsaw Puzzles</h1>
       <p class="lede">What would you like to put together today? Type anything you like, or use one of your own photos.</p>
       <form id="searchForm" role="search">
-        <input id="q" type="search" placeholder="For example: red barn in the snow" autocomplete="off" autocorrect="on" enterkeyhint="search" aria-label="What would you like a puzzle of?">
+        <input id="q" type="search" placeholder="For example: sailboats" autocomplete="off" autocorrect="on" enterkeyhint="search" aria-label="What would you like a puzzle of?">
         <button type="submit" class="big primary">Find pictures</button>
       </form>
       <div id="chips" class="chips"></div>
@@ -156,14 +187,14 @@ footer a{color:var(--felt)}
       </button>
       <label class="card" for="file">
         <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="12" width="46" height="38" rx="5" fill="#fff" stroke="#ff7a6b" stroke-width="3" transform="rotate(-6 29 31)"/><rect x="14" y="16" width="44" height="36" rx="5" fill="#7cc6f2"/><circle cx="25" cy="27" r="5" fill="#ffc94a"/><path d="M14 46l14-12 9 8 7-6 14 12v4H14z" fill="#17584b"/></svg>
-        <span><b>Use my own photo</b><small>Pick a picture from your iPad</small></span>
+        <span><b>Use my own photo</b><small>Pick a picture from your photos</small></span>
       </label>
       <input id="file" type="file" accept="image/*" hidden>
     </div>
     <p id="status" class="status" aria-live="polite"></p>
     <div id="results" class="results"></div>
     <div class="more"><button id="moreBtn" class="big" hidden>Show more pictures</button></div>
-    <footer>Photos come from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> and <a href="https://openverse.org" target="_blank" rel="noopener">Openverse</a>, and paintings and drawings from the <a href="https://www.artic.edu/open-access" target="_blank" rel="noopener">Art Institute of Chicago</a>, all free to use. Each puzzle shows who took its picture. Your progress is saved on this iPad automatically.</footer>
+    <footer>Photos come from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> and <a href="https://openverse.org" target="_blank" rel="noopener">Openverse</a>, and paintings and drawings from the <a href="https://www.artic.edu/open-access" target="_blank" rel="noopener">Art Institute of Chicago</a>, all free to use. Each puzzle shows who took its picture. Your progress is saved on this device automatically.</footer>
   </main>
 </section>
 
@@ -747,10 +778,13 @@ function startPuzzle({ src, img, cols, rows, seed, saved }){
   $('#credit').innerHTML = src.kind === 'upload' ? 'Your own photo' : creditHtml(src).replace(/ · <a.*$/, '');
   if (src.link) $('#credit').href = src.link; else $('#credit').removeAttribute('href');
   show('play');
-  if (!saved) { geom(); scatter(P.pieces.slice()); }
+  geom();
+  if (!saved || shapeChanged(saved.vr)) scatter(P.pieces.filter(p => !p.placed));
   layout();
   syncButtons(); applyVisibility(); updateProgress(); save();
 }
+// true when the play area's shape is very different from before (e.g. the device was turned)
+function shapeChanged(oldRatio){ return !oldRatio || Math.abs(Math.log(oldRatio / (G.W / G.H))) > 0.3; }
 function updateProgress(){
   const n = P.pieces.length, d = P.pieces.filter(p => p.placed).length;
   $('#progress').textContent = `${d} of ${n} pieces`;
@@ -770,7 +804,7 @@ function writeSave(){
   const { kind, thumb, full, fallback, title, creator, license, link, art } = P.src;
   ls.set(SAVE_KEY, {
     src: kind === 'upload' ? { kind } : { kind, thumb, full, fallback, title, creator, license, link, art },
-    cols: P.cols, rows: P.rows, seed: P.seed, ghost: P.ghost,
+    cols: P.cols, rows: P.rows, seed: P.seed, ghost: P.ghost, vr: +(G.W / G.H).toFixed(3),
     done: P.pieces.filter(p => p.placed).length,
     pieces: P.pieces.map(p => [p.placed ? 1 : 0, +p.fx.toFixed(4), +p.fy.toFixed(4)])
   });
@@ -926,7 +960,14 @@ $('#resume').onclick = async () => {
 let rz;
 addEventListener('resize', () => {
   clearTimeout(rz);
-  rz = setTimeout(() => { if ($('#play').classList.contains('active') && P.img) { for (const p of P.pieces) p.el.style.transition = 'none'; layout(); } }, 200);
+  rz = setTimeout(() => {
+    if (!$('#play').classList.contains('active') || !P.img) return;
+    const before = G.W / G.H;
+    for (const p of P.pieces) p.el.style.transition = 'none';
+    geom();
+    if (shapeChanged(before)) scatter(P.pieces.filter(p => !p.placed && visible(p)));
+    layout(); save();
+  }, 200);
 });
 
 /* home wiring */
