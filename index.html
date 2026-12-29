@@ -214,7 +214,7 @@ const $ = s => document.querySelector(s);
 const SAVE_KEY = 'jigsaw-save-v1';
 const COUNT_KEY = 'jigsaw-count';
 const COUNTS = [[12,'Very easy'],[24,'Easy'],[48,'Medium'],[100,'Harder'],[150,'Hard'],[250,'Expert']];
-const SUGGEST = ['Flowers','Songbirds','Lighthouses','Puppies','Kittens','Mountains','Covered bridges','Paris','Autumn leaves','Seashore','Butterflies','Gardens'];
+const SUGGEST = ['Flowers','Songbirds','Lighthouses','Puppies','Kittens','Mountains','Covered bridges','Paris','Autumn leaves','Seashore','Butterflies','Gardens','Sailboats','Hot air balloons','Tulips','Roses','Red barns','Cottages','Waterfalls','Hummingbirds','Horses','Venice','Harbors','Sunflowers','Snowy cabins','Teapots','Owls','Swans','Vineyards','Parrots','Castles','Windmills','Peonies','Deer','Ducks','Lakes','Beach huts','Covered porches','Hydrangeas','Christmas lights','Quilts','Bluebirds','Old trucks','Train stations','Tropical fish','Lavender fields','Pumpkins','Strawberries','Cardinals','Rainbows','Flower markets','Bridges','Japanese gardens','Seashells','Steam trains','Puffins'];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- small helpers ---------- */
@@ -925,7 +925,7 @@ addEventListener('resize', () => {
 });
 
 /* home wiring */
-$('#chips').innerHTML = SUGGEST.map(s => `<button type="button">${esc(s)}</button>`).join('');
+$('#chips').innerHTML = shuffle(SUGGEST).slice(0, 12).map(s => `<button type="button">${esc(s)}</button>`).join('');
 $('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#q').value = b.textContent; runSearch(b.textContent); });
 $('#searchForm').addEventListener('submit', e => { e.preventDefault(); $('#q').blur(); runSearch($('#q').value); });
 $('#moreBtn').onclick = () => runSearch(searchQ, true, introMode);
