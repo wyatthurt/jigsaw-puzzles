@@ -435,6 +435,38 @@ async function searchArt(q, page){
   });
 }
 
+// specific pictures that slipped past the filters but don't make nice puzzles
+const BLOCKED = new Set(['wm174336245']);
+// the same picture can come from two sources, or a photographer may upload near-identical shots
+const fileKey = u => { try { return decodeURIComponent((u || '').split('?')[0].split('/').pop()).replace(/^\d+px-/, '').toLowerCase(); } catch { return ''; } };
+const titleKey = t => (t || '').toLowerCase().replace(/[\d_().,\-]+/g, ' ').replace(/\b(jpe?g|png|img|dsc|edit|crop(ped)?)\b/g, ' ').replace(/\s+/g, ' ').trim();
+// pictures whose titles share most of their distinctive words are usually the same subject again
+const STOP = new Set('the and with from for are its his her their one two three other over under together near into onto photo photograph image picture view jpeg jpg png des del der die und von los las une sur dans with'.split(' '));
+const stem = w => w.replace(/(ies)$/, 'y').replace(/(?<=[a-z]{3})s$/, '');
+const words = (t, q) => {
+  const qw = new Set((q || '').toLowerCase().match(/\p{L}{3,}/gu)?.map(stem) || []);
+  return new Set(((t || '').toLowerCase().match(/\p{L}{3,}/gu) || []).map(stem).filter(w => !STOP.has(w) && !qw.has(w)));
+};
+let seenTitles = [];
+function tooSimilar(ws){
+  if (ws.size < 2) return false;
+  return seenTitles.some(o => {
+    let both = 0; ws.forEach(w => { if (o.has(w)) both++; });
+    return both >= 2 && both / (ws.size + o.size - both) >= 0.4;
+  });
+}
+function isNew(x){
+  if (BLOCKED.has(x.id)) return false;
+  const ws = words(x.title, searchQ);
+  if (tooSimilar(ws)) return false;
+  const keys = [x.id, 'f:' + fileKey(x.fallback || x.full)];
+  const tk = titleKey(x.title);
+  if (tk.length >= 8) keys.push('t:' + tk + '|' + (x.creator || '').toLowerCase());
+  if (keys.some(k => seen.has(k))) return false;
+  keys.forEach(k => seen.add(k));
+  if (ws.size >= 2) seenTitles.push(ws);
+  return true;
+}
 const safe = async f => { try { return await f(); } catch (e) { console.warn(e); return []; } };
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = (Math.random() * (i + 1)) | 0; [a[i], a[k]] = [a[k], a[i]]; } return a; };
 // two photos, then one painting or drawing, all the way down
@@ -471,7 +503,7 @@ let introMode = false;
 async function runSearch(q, more = false, intro = false){
   q = q.trim();
   if (!q) { $('#q').focus(); return; }
-  if (!more) { searchQ = q; searchPage = 1; seen = new Set(); $('#results').innerHTML = ''; introMode = intro; }
+  if (!more) { searchQ = q; searchPage = 1; seen = new Set(); seenTitles = []; $('#results').innerHTML = ''; introMode = intro; }
   else searchPage++;
   $('#status').textContent = more ? 'Finding more pictures…' : intro ? 'Finding some pictures to get you started…' : `Looking for pictures of “${q}”…`;
   $('#moreBtn').hidden = true;
@@ -482,7 +514,7 @@ async function runSearch(q, more = false, intro = false){
     items = await introBatch();
     if (!more && items.length) try { sessionStorage.setItem('jigsaw-intro-v3', JSON.stringify(items)); } catch {}
   } else items = await findPictures(searchQ, searchPage);
-  items = items.filter(x => !seen.has(x.id) && seen.add(x.id));
+  items = items.filter(isNew);
   if (q !== searchQ && !more) return;
   if (!items.length && !more) {
     $('#status').textContent = intro ? 'Type what you would like a puzzle of in the box above.' : `Sorry, I couldn't find pictures of “${searchQ}”. Try different words, like “roses” or “sailboat”.`;
