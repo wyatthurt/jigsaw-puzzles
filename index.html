@@ -19,6 +19,7 @@
 :root{--felt:#17584b;--felt2:#0e3d34;--honey:#ffc94a;--coral:#ff7a6b;--sky:#7cc6f2;--mint:#8fe3b8;--plum:#c39bf0;--rose:#ffa8c5;--ink:#1d2321;--paper:#fffdf8;--soft:#f3f0e8;--line:#e3ddd0;--muted:#5d655f;--fun:"Fredoka","Atkinson Hyperlegible",-apple-system,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
+html.playing,html.playing body{overflow:hidden;background:var(--felt2)}
 body{font:18px/1.5 "Atkinson Hyperlegible",-apple-system,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -73,7 +74,8 @@ footer{color:var(--muted);font-size:15px;padding:20px 0 calc(40px + env(safe-are
 footer a{color:var(--felt)}
 
 /* Play */
-#play{position:fixed;inset:0;background:var(--felt);background-image:radial-gradient(ellipse at 50% 40%,#1e6b5b 0%,var(--felt) 55%,var(--felt2) 100%);color:#fff;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* size to the area Safari actually shows (100dvh), not the taller 'full' viewport behind its toolbars */
+#play{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;background:var(--felt);background-image:radial-gradient(ellipse at 50% 40%,#1e6b5b 0%,var(--felt) 55%,var(--felt2) 100%);color:#fff;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #play.active{display:flex;flex-direction:column}
 .bar{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left));background:rgba(0,0,0,.2);flex-wrap:wrap}
 .bar button{min-height:52px;padding:6px 15px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:19px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 rgba(0,0,0,.22);transition:transform .08s}
@@ -90,8 +92,8 @@ footer a{color:var(--felt)}
 #ghost{opacity:0;transition:opacity .2s}
 #final{opacity:0;transition:opacity 1.2s}
 .piece{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;transform-origin:center}
-.foot{flex:none;display:flex;justify-content:flex-end;align-items:center;min-height:28px;padding:4px max(12px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(0,0,0,.28)}
-.credit{font-size:13px;color:rgba(255,255,255,.75);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.foot{flex:none;display:flex;justify-content:flex-end;align-items:center;padding:3px max(12px,env(safe-area-inset-right)) max(3px,calc(env(safe-area-inset-bottom) - 18px)) max(12px,env(safe-area-inset-left));background:rgba(0,0,0,.28)}
+.credit{font-size:12px;line-height:1.3;color:rgba(255,255,255,.75);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
 /* Overlays */
 .overlay{position:fixed;inset:0;background:rgba(14,40,34,.72);display:flex;align-items:center;justify-content:center;z-index:5000;padding:20px}
@@ -924,7 +926,11 @@ function confetti(){
 }
 
 /* screens */
-function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  document.documentElement.classList.toggle('playing', id === 'play');
+  if (id === 'play') scrollTo(0, 0);
+}
 function goHome(){ show('home'); refreshResume(); }
 
 async function refreshResume(){
@@ -958,7 +964,7 @@ $('#resume').onclick = async () => {
 };
 
 let rz;
-addEventListener('resize', () => {
+function onResize(){
   clearTimeout(rz);
   rz = setTimeout(() => {
     if (!$('#play').classList.contains('active') || !P.img) return;
@@ -968,7 +974,10 @@ addEventListener('resize', () => {
     if (shapeChanged(before)) scatter(P.pieces.filter(p => !p.placed && visible(p)));
     layout(); save();
   }, 200);
-});
+}
+addEventListener('resize', onResize);
+let lastWs = '';
+new ResizeObserver(() => { const k = ws.clientWidth + 'x' + ws.clientHeight; if (k !== lastWs) { lastWs = k; onResize(); } }).observe(ws);
 
 /* home wiring */
 $('#chips').innerHTML = shuffle(SUGGEST).slice(0, 12).map(s => `<button type="button">${esc(s)}</button>`).join('');
