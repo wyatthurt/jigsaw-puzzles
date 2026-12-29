@@ -199,7 +199,7 @@ footer a{color:var(--felt)}
     <p id="status" class="status" aria-live="polite"></p>
     <div id="results" class="results"></div>
     <div class="more"><button id="moreBtn" class="big" hidden>Show more pictures</button></div>
-    <footer>Photos come from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> and <a href="https://openverse.org" target="_blank" rel="noopener">Openverse</a>, and paintings and drawings from the <a href="https://www.artic.edu/open-access" target="_blank" rel="noopener">Art Institute of Chicago</a>, all free to use. Each puzzle shows who took its picture. Your progress is saved on this device automatically.</footer>
+    <footer>Photos come from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> and <a href="https://openverse.org" target="_blank" rel="noopener">Openverse</a>, and paintings and drawings from the <a href="https://www.artic.edu/open-access" target="_blank" rel="noopener">Art Institute of Chicago</a>, all free to use. Your progress is saved on this device automatically.</footer>
   </main>
 </section>
 
@@ -539,7 +539,7 @@ $('#counts').addEventListener('click', e => {
 });
 
 function creditHtml(src){
-  if (src.kind === 'upload') return 'Your own photo';
+  if (src.kind === 'upload') return '';
   const who = src.creator ? `${src.art ? 'Artwork' : 'Photo'} by ${esc(src.creator)}` : (src.art ? 'Artwork' : 'Photo');
   const lic = src.license ? ` · ${esc(src.license)}` : '';
   return `${who}${lic} · <a href="${esc(src.link)}" target="_blank" rel="noopener">source</a>`;
@@ -780,7 +780,9 @@ function startPuzzle({ src, img, cols, rows, seed, saved }){
   for (const p of order) p.el.style.zIndex = p.placed ? 1 : ++zTop;
   $('#final').style.opacity = 0;
   boardEl.style.zIndex = 0;
-  $('#credit').innerHTML = src.kind === 'upload' ? 'Your own photo' : creditHtml(src).replace(/ · <a.*$/, '');
+  // her own photo needs no credit, so the credit line is hidden
+  document.querySelector('.foot').hidden = src.kind === 'upload';
+  $('#credit').innerHTML = src.kind === 'upload' ? '' : creditHtml(src).replace(/ · <a.*$/, '');
   if (src.link) $('#credit').href = src.link; else $('#credit').removeAttribute('href');
   show('play');
   geom();
