@@ -132,6 +132,9 @@ footer a{color:var(--felt)}
   .tools{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   .tools button{flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:6px 2px;border-radius:16px;font-size:14px;line-height:1.1;text-align:center}
   .progress{font-size:17px}
+  .foot{order:1;justify-content:center;padding:3px 12px 5px;background:rgba(0,0,0,.2)}
+  .credit{font-size:12px;color:rgba(255,255,255,.7)}
+  #ws{order:2}
 }
 @media (max-width:600px){
   body{font-size:17px}
@@ -926,10 +929,17 @@ function confetti(){
 }
 
 /* screens */
+function fitPlay(){
+  const h = Math.round(window.visualViewport?.height || innerHeight);
+  if (h > 200) $('#play').style.height = h + 'px';
+}
+window.visualViewport?.addEventListener('resize', fitPlay);
+addEventListener('resize', fitPlay);
+addEventListener('orientationchange', () => setTimeout(fitPlay, 300));
 function show(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   document.documentElement.classList.toggle('playing', id === 'play');
-  if (id === 'play') scrollTo(0, 0);
+  if (id === 'play') { scrollTo(0, 0); fitPlay(); }
 }
 function goHome(){ show('home'); refreshResume(); }
 
@@ -968,10 +978,11 @@ function onResize(){
   clearTimeout(rz);
   rz = setTimeout(() => {
     if (!$('#play').classList.contains('active') || !P.img) return;
-    const before = G.W / G.H;
+    const oldW = G.W, oldH = G.H;
     for (const p of P.pieces) p.el.style.transition = 'none';
     geom();
-    if (shapeChanged(before)) scatter(P.pieces.filter(p => !p.placed && visible(p)));
+    // the play area changed size (Safari toolbars, turning the device): lay the loose pieces out neatly again
+    if (Math.abs(G.W - oldW) > oldW * 0.02 || Math.abs(G.H - oldH) > oldH * 0.02) scatter(P.pieces.filter(p => !p.placed && visible(p)));
     layout(); save();
   }, 200);
 }
