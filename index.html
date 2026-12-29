@@ -368,7 +368,7 @@ const ART_TYPES = /^(painting|print|drawing and watercolor|miniature painting)$/
 async function searchArt(q, page){
   const params = new URLSearchParams({
     q, limit: '30', page: String(page),
-    fields: 'id,title,image_id,artist_title,date_display,artwork_type_title,thumbnail,is_public_domain',
+    fields: 'id,title,image_id,artist_title,date_display,artwork_type_title,thumbnail,is_public_domain,color',
     'query[term][is_public_domain]': 'true'
   });
   const r = await fetch('https://api.artic.edu/api/v1/artworks/search?' + params);
@@ -378,7 +378,11 @@ async function searchArt(q, page){
     const t = a.thumbnail || {};
     if (!a.image_id || !a.is_public_domain || !ART_TYPES.test(a.artwork_type_title || '') || !t.width || !t.height) return false;
     const ar = t.width / t.height;
-    return Math.max(t.width, t.height) >= 1200 && ar > 0.55 && ar < 2.2 && pleasant([a.title, t.alt_text].join(' | '), q);
+    // skip black-and-white etchings and engravings, which make dull puzzles
+    const alt = t.alt_text || '';
+    const mono = /\b(in black|black ink|brown ink|graphite|charcoal|etching|engraving|drypoint|mezzotint|aquatint|black chalk|red chalk)\b/i.test(alt) && !/colou?rs?|hand-colou?red|watercolou?r|gouache|tempera|oil/i.test(alt);
+    const colorful = !mono && (a.color?.s ?? 50) >= 15;
+    return colorful && Math.max(t.width, t.height) >= 1200 && ar > 0.55 && ar < 2.2 && pleasant([a.title, t.alt_text].join(' | '), q);
   }).map(a => {
     const base = `https://www.artic.edu/iiif/2/${a.image_id}/full/`;
     return {
@@ -435,11 +439,11 @@ async function runSearch(q, more = false, intro = false){
   $('#status').textContent = more ? 'Finding more pictures…' : intro ? 'Finding some pictures to get you started…' : `Looking for pictures of “${q}”…`;
   $('#moreBtn').hidden = true;
   let items;
-  const cached = intro && !more && (() => { try { return JSON.parse(sessionStorage.getItem('jigsaw-intro-v2')); } catch { return null; } })();
+  const cached = intro && !more && (() => { try { return JSON.parse(sessionStorage.getItem('jigsaw-intro-v3')); } catch { return null; } })();
   if (cached?.length) items = cached;
   else if (intro) {
     items = await introBatch();
-    if (!more && items.length) try { sessionStorage.setItem('jigsaw-intro-v2', JSON.stringify(items)); } catch {}
+    if (!more && items.length) try { sessionStorage.setItem('jigsaw-intro-v3', JSON.stringify(items)); } catch {}
   } else items = await findPictures(searchQ, searchPage);
   items = items.filter(x => !seen.has(x.id) && seen.add(x.id));
   if (q !== searchQ && !more) return;
