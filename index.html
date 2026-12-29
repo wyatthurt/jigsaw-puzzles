@@ -16,10 +16,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--felt:#17584b;--felt2:#0e3d34;--honey:#ffc94a;--coral:#ff7a6b;--sky:#7cc6f2;--mint:#8fe3b8;--plum:#c39bf0;--rose:#ffa8c5;--ink:#1d2321;--paper:#fffdf8;--soft:#f3f0e8;--line:#e3ddd0;--muted:#5d655f;--fun:"Fredoka","Atkinson Hyperlegible",-apple-system,system-ui,sans-serif}
+:root{--felt:#17584b;--felt2:#0e3d34;--table:#17584b;--table2:#0e3d34;--tablehi:#1e6b5b;--honey:#ffc94a;--coral:#ff7a6b;--sky:#7cc6f2;--mint:#8fe3b8;--plum:#c39bf0;--rose:#ffa8c5;--ink:#1d2321;--paper:#fffdf8;--soft:#f3f0e8;--line:#e3ddd0;--muted:#5d655f;--fun:"Fredoka","Atkinson Hyperlegible",-apple-system,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-html.playing,html.playing body{overflow:hidden;background:var(--felt2)}
+html.playing,html.playing body{overflow:hidden;background:var(--table2)}
 body{font:18px/1.5 "Atkinson Hyperlegible",-apple-system,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -75,7 +75,7 @@ footer a{color:var(--felt)}
 
 /* Play */
 /* size to the area Safari actually shows (100dvh), not the taller 'full' viewport behind its toolbars */
-#play{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;background:var(--felt);background-image:radial-gradient(ellipse at 50% 40%,#1e6b5b 0%,var(--felt) 55%,var(--felt2) 100%);color:#fff;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#play{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;background:var(--table);background-image:radial-gradient(ellipse at 50% 40%,var(--tablehi) 0%,var(--table) 55%,var(--table2) 100%);color:#fff;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #play.active{display:flex;flex-direction:column}
 .bar{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left));background:rgba(0,0,0,.2);flex-wrap:wrap}
 .bar button{min-height:52px;padding:6px 15px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:19px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 rgba(0,0,0,.22);transition:transform .08s}
@@ -86,6 +86,14 @@ footer a{color:var(--felt)}
 .pbar{width:min(220px,90%);height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
 .pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--honey),var(--coral));transition:width .4s}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
+.dot{width:24px;height:24px;border-radius:50%;background:var(--tablehi);box-shadow:0 0 0 2px #fff,0 1px 4px 2px rgba(0,0,0,.3);flex:none}
+.sheet.pick{display:block;max-width:560px;padding:28px;text-align:center}
+.pick h2{margin:0 0 6px;font-size:32px;font-weight:600;color:var(--felt)}
+.pick p{margin:0 0 20px;color:var(--muted)}
+.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.swatches button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:17px;font-weight:600;color:var(--ink);min-height:48px;padding:4px}
+.swatches i{display:block;width:72px;height:72px;max-width:100%;aspect-ratio:1;border-radius:20px;background:radial-gradient(circle at 50% 40%,var(--h),var(--c) 60%,var(--d));box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.swatches button[aria-pressed=true] i{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--honey),0 4px 0 8px rgba(0,0,0,.12)}
 #ws{position:relative;flex:1;overflow:hidden}
 #board{position:absolute;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 2px rgba(255,255,255,.2),0 0 0 6px rgba(0,0,0,.1);border-radius:4px}
 #board canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -128,7 +136,9 @@ footer a{color:var(--felt)}
 @media (max-width:700px){
   .sheet{grid-template-columns:1fr}.prev{min-height:180px;padding:16px}.prev img{max-height:30vh}.deco.hide-sm{display:none}
   /* puzzle toolbar: Home and progress on one row, the four tools underneath with their labels */
-  .bar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+  .bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+  #tableBtn{flex-direction:column;justify-content:center;gap:4px;padding:5px 10px;border-radius:16px;font-size:13px;line-height:1}#tableBtn .dot{width:20px;height:20px}
+  .swatches{gap:10px}.swatches button{font-size:15px}.sheet.pick{padding:24px 16px}
   .tools{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   .tools button{flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:6px 2px;border-radius:16px;font-size:14px;line-height:1.1;text-align:center}
   .progress{font-size:17px}
@@ -207,6 +217,7 @@ footer a{color:var(--felt)}
   <div class="bar">
     <button id="homeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</button>
     <div class="progress"><span id="progress"></span><span class="pbar"><i id="pfill"></i></span></div>
+    <button id="tableBtn" aria-label="Table color"><span class="dot"></span><span class="lbl">Table</span></button>
     <div class="tools">
       <button id="peekBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">Picture</span></button>
       <button id="ghostBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/></svg><span class="lbl">Guide</span></button>
@@ -228,6 +239,15 @@ footer a{color:var(--felt)}
       <p id="setupCredit" class="small"></p>
       <button id="startBtn" class="big primary" disabled>Let's start!</button>
     </div>
+  </div>
+</div>
+
+<div id="tablePick" class="overlay" hidden>
+  <div class="sheet pick">
+    <button class="close" id="tableClose" aria-label="Close">&times;</button>
+    <h2>Table color</h2>
+    <p>Pick the color of the table under your puzzle.</p>
+    <div id="swatches" class="swatches"></div>
   </div>
 </div>
 
@@ -918,6 +938,32 @@ document.addEventListener('dblclick', e => e.preventDefault());
 $('#homeBtn').onclick = () => { writeSave(); goHome(); };
 $('#peekBtn').onclick = () => { $('#peekImg').src = P.displayUrl; $('#peek').hidden = false; };
 $('#peek').onclick = () => { $('#peek').hidden = true; };
+// table (felt) color, remembered on this device
+const TABLES = [
+  ['Green', '#17584b', '#0e3d34', '#1e6b5b'],
+  ['Blue', '#1f4a7a', '#132f50', '#2b5f96'],
+  ['Teal', '#136b73', '#0b464c', '#1b8790'],
+  ['Purple', '#4f3470', '#321f49', '#654489'],
+  ['Red', '#7a2232', '#4e1520', '#943042'],
+  ['Brown', '#6a4429', '#43291a', '#82563a'],
+  ['Gray', '#3a3f44', '#23272b', '#4d545a'],
+  ['Black', '#1c1e20', '#0d0e0f', '#2c2f32']
+];
+const TABLE_KEY = 'jigsaw-table';
+function setTable(name){
+  const t = TABLES.find(x => x[0] === name) || TABLES[0];
+  const st = document.documentElement.style;
+  st.setProperty('--table', t[1]); st.setProperty('--table2', t[2]); st.setProperty('--tablehi', t[3]);
+  try { localStorage.setItem(TABLE_KEY, t[0]); } catch {}
+  document.querySelectorAll('#swatches button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t[0]));
+}
+$('#swatches').innerHTML = TABLES.map(([n, c, d, h]) => `<button data-t="${n}" aria-pressed="false"><i style="--c:${c};--d:${d};--h:${h}"></i>${n}</button>`).join('');
+$('#swatches').onclick = e => { const b = e.target.closest('button'); if (!b) return; setTable(b.dataset.t); setTimeout(() => { $('#tablePick').hidden = true; }, 180); };
+$('#tableBtn').onclick = () => { $('#tablePick').hidden = false; };
+$('#tableClose').onclick = () => { $('#tablePick').hidden = true; };
+$('#tablePick').onclick = e => { if (e.target.id === 'tablePick') $('#tablePick').hidden = true; };
+setTable((() => { try { return localStorage.getItem(TABLE_KEY); } catch { return null; } })());
+
 $('#ghostBtn').onclick = () => { P.ghost = !P.ghost; syncButtons(); save(); };
 $('#edgeBtn').onclick = () => {
   if (!P.edgesOnly && !P.pieces.some(p => p.edge && !p.placed)) { toast('The edge pieces are all done already.'); return; }
