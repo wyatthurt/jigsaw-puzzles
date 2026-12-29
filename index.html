@@ -394,38 +394,57 @@ async function searchArt(q, page){
   });
 }
 
+const safe = async f => { try { return await f(); } catch (e) { console.warn(e); return []; } };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = (Math.random() * (i + 1)) | 0; [a[i], a[k]] = [a[k], a[i]]; } return a; };
+// two photos, then one painting or drawing, all the way down
+function mix(photos, art){
+  photos = photos.slice(); art = art.slice();
+  const out = [];
+  while (photos.length || art.length) { out.push(...photos.splice(0, 2)); out.push(...art.splice(0, 1)); }
+  return out;
+}
+
 async function findPictures(q, page){
-  const safe = async f => { try { return await f(); } catch (e) { console.warn(e); return []; } };
   let [photos, art] = await Promise.all([safe(() => searchWikimedia(q, page, true)), safe(() => searchArt(q, page))]);
   if (photos.length < 12) photos = photos.concat(await safe(() => searchOpenverse(q, page)));
   if (photos.length + art.length < 8) photos = photos.concat(await safe(() => searchWikimedia(q, page, false)));
-  // mix them: two photos, then one artwork
-  const out = [];
-  while (photos.length || art.length) {
-    out.push(...photos.splice(0, 2));
-    out.push(...art.splice(0, 1));
-  }
-  return out;
+  return mix(photos, art);
 }
+
+// Starter pictures: a few from each of several random topics, with artwork mixed in
+const TOPICS = ['flower garden', 'lighthouse', 'songbird', 'covered bridge', 'autumn trees', 'mountain lake', 'kitten', 'puppy', 'butterfly', 'seashore', 'sailboat', 'hot air balloon', 'tulips', 'roses', 'red barn', 'cottage', 'waterfall', 'hummingbird', 'horse', 'village street', 'harbor boats', 'sunflowers', 'snowy winter', 'teapot', 'fruit bowl', 'owl', 'swans', 'vineyard', 'parrot', 'castle', 'windmill', 'peonies', 'bridge river', 'meadow', 'deer', 'ducks'];
+async function introBatch(){
+  const picks = shuffle(TOPICS).slice(0, 5);
+  const sets = await Promise.all(picks.map(async t => {
+    const page = 1 + ((Math.random() * 2) | 0);
+    const [ph, art] = await Promise.all([safe(() => searchWikimedia(t, page, true)), safe(() => searchArt(t, 1))]);
+    return { ph: shuffle(ph).slice(0, 3), art: shuffle(art).slice(0, 2) };
+  }));
+  let photos = shuffle(sets.flatMap(x => x.ph)), art = shuffle(sets.flatMap(x => x.art));
+  if (photos.length < 8) photos = photos.concat(shuffle(await safe(() => searchOpenverse(picks[0], 1))).slice(0, 8));
+  if (art.length < 3) art = art.concat(shuffle(await safe(() => searchArt(shuffle(['landscape', 'flowers', 'garden', 'birds'])[0], 1))).slice(0, 5));
+  return mix(photos, art.slice(0, Math.ceil(photos.length / 2)));
+}
+let introMode = false;
 
 async function runSearch(q, more = false, intro = false){
   q = q.trim();
   if (!q) { $('#q').focus(); return; }
-  if (!more) { searchQ = q; searchPage = 1; seen = new Set(); $('#results').innerHTML = ''; }
+  if (!more) { searchQ = q; searchPage = 1; seen = new Set(); $('#results').innerHTML = ''; introMode = intro; }
   else searchPage++;
   $('#status').textContent = more ? 'Finding more pictures…' : intro ? 'Finding some pictures to get you started…' : `Looking for pictures of “${q}”…`;
   $('#moreBtn').hidden = true;
   let items;
-  const cached = intro && (() => { try { return JSON.parse(sessionStorage.getItem('jigsaw-intro')); } catch { return null; } })();
+  const cached = intro && !more && (() => { try { return JSON.parse(sessionStorage.getItem('jigsaw-intro-v2')); } catch { return null; } })();
   if (cached?.length) items = cached;
-  else {
-    items = await findPictures(searchQ, searchPage);
-    if (intro && items.length) try { sessionStorage.setItem('jigsaw-intro', JSON.stringify(items)); } catch {}
-  }
+  else if (intro) {
+    items = await introBatch();
+    if (!more && items.length) try { sessionStorage.setItem('jigsaw-intro-v2', JSON.stringify(items)); } catch {}
+  } else items = await findPictures(searchQ, searchPage);
   items = items.filter(x => !seen.has(x.id) && seen.add(x.id));
   if (q !== searchQ && !more) return;
   if (!items.length && !more) {
-    $('#status').textContent = `Sorry, I couldn't find pictures of “${searchQ}”. Try different words, like “roses” or “sailboat”.`;
+    $('#status').textContent = intro ? 'Type what you would like a puzzle of in the box above.' : `Sorry, I couldn't find pictures of “${searchQ}”. Try different words, like “roses” or “sailboat”.`;
     return;
   }
   $('#status').textContent = more && !items.length ? 'That is all the pictures I could find.' : intro ? 'Here are a few pictures to get you started. Tap one to make it into a puzzle.' : 'Tap a picture to make it into a puzzle.';
@@ -909,9 +928,9 @@ addEventListener('resize', () => {
 $('#chips').innerHTML = SUGGEST.map(s => `<button type="button">${esc(s)}</button>`).join('');
 $('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#q').value = b.textContent; runSearch(b.textContent); });
 $('#searchForm').addEventListener('submit', e => { e.preventDefault(); $('#q').blur(); runSearch($('#q').value); });
-$('#moreBtn').onclick = () => runSearch(searchQ, true);
+$('#moreBtn').onclick = () => runSearch(searchQ, true, introMode);
 refreshResume();
-runSearch(['flower garden', 'covered bridge autumn', 'seashore lighthouse', 'songbird', 'mountain lake', 'cottage garden'][(Math.random() * 6) | 0], false, true);
+runSearch('starter', false, true);
 }
 </script>
 </body>
