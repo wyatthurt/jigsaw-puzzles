@@ -214,7 +214,7 @@ const $ = s => document.querySelector(s);
 const SAVE_KEY = 'jigsaw-save-v1';
 const COUNT_KEY = 'jigsaw-count';
 const COUNTS = [[12,'Very easy'],[24,'Easy'],[48,'Medium'],[100,'Harder'],[150,'Hard'],[250,'Expert']];
-const SUGGEST = ['Flowers','Songbirds','Lighthouses','Puppies','Kittens','Mountains','Covered bridges','Paris','Autumn leaves','Seashore','Butterflies','Gardens','Sailboats','Hot air balloons','Tulips','Roses','Red barns','Cottages','Waterfalls','Hummingbirds','Horses','Venice','Harbors','Sunflowers','Snowy cabins','Teapots','Owls','Swans','Vineyards','Parrots','Castles','Windmills','Peonies','Deer','Ducks','Lakes','Beach huts','Covered porches','Hydrangeas','Christmas lights','Quilts','Bluebirds','Old trucks','Train stations','Tropical fish','Lavender fields','Pumpkins','Strawberries','Cardinals','Rainbows','Flower markets','Bridges','Japanese gardens','Seashells','Steam trains','Puffins'];
+const SUGGEST = ['Flowers','Songbirds','Lighthouses','Puppies','Kittens','Mountains','Covered bridges','Paris','Autumn leaves','Seashore','Butterflies','Gardens','Sailboats','Hot air balloons','Tulips','Roses','Red barns','Cottages','Waterfalls','Hummingbirds','Horses','Venice','Harbors','Sunflowers','Snowy cabins','Orchards','Owls','Swans','Vineyards','Parrots','Castles','Windmills','Peonies','Deer','Ducks','Lakes','Beach huts','Covered porches','Hydrangeas','Christmas lights','Quilts','Bluebirds','Old trucks','Train stations','Tropical fish','Lavender fields','Pumpkins','Strawberries','Cardinals','Rainbows','Flower markets','Bridges','Japanese gardens','Seashells','Steam trains','Puffins'];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- small helpers ---------- */
@@ -381,7 +381,8 @@ async function searchArt(q, page){
     // skip black-and-white etchings and engravings, which make dull puzzles
     const alt = t.alt_text || '';
     const mono = /\b(in black|black ink|brown ink|graphite|charcoal|etching|engraving|drypoint|mezzotint|aquatint|black chalk|red chalk)\b/i.test(alt) && !/colou?rs?|hand-colou?red|watercolou?r|gouache|tempera|oil/i.test(alt);
-    const colorful = !mono && (a.color?.s ?? 50) >= 15;
+    const bookPage = /\b(title page|frontispiece|plate \d+|page from|book|letter|text)\b/i.test(a.title + ' ' + alt);
+    const colorful = !mono && !bookPage && (a.color?.s ?? 50) >= 15;
     return colorful && Math.max(t.width, t.height) >= 1200 && ar > 0.55 && ar < 2.2 && pleasant([a.title, t.alt_text].join(' | '), q);
   }).map(a => {
     const base = `https://www.artic.edu/iiif/2/${a.image_id}/full/`;
@@ -416,7 +417,7 @@ async function findPictures(q, page){
 }
 
 // Starter pictures: a few from each of several random topics, with artwork mixed in
-const TOPICS = ['flower garden', 'lighthouse', 'songbird', 'covered bridge', 'autumn trees', 'mountain lake', 'kitten', 'puppy', 'butterfly', 'seashore', 'sailboat', 'hot air balloon', 'tulips', 'roses', 'red barn', 'cottage', 'waterfall', 'hummingbird', 'horse', 'village street', 'harbor boats', 'sunflowers', 'snowy winter', 'teapot', 'fruit bowl', 'owl', 'swans', 'vineyard', 'parrot', 'castle', 'windmill', 'peonies', 'bridge river', 'meadow', 'deer', 'ducks'];
+const TOPICS = ['flower garden', 'lighthouse', 'songbird', 'covered bridge', 'autumn trees', 'mountain lake', 'kitten', 'puppy', 'butterfly', 'seashore', 'sailboat', 'hot air balloon', 'tulips', 'roses', 'red barn', 'cottage', 'waterfall', 'hummingbird', 'horse', 'village street', 'harbor boats', 'sunflowers', 'snowy winter', 'tea garden', 'orchard', 'owl', 'swans', 'vineyard', 'parrot', 'castle', 'windmill', 'peonies', 'bridge river', 'meadow', 'deer', 'ducks'];
 async function introBatch(){
   const picks = shuffle(TOPICS).slice(0, 5);
   const sets = await Promise.all(picks.map(async t => {
