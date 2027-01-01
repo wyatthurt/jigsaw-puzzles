@@ -87,12 +87,23 @@ footer a{color:var(--felt)}
 .pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--honey),var(--coral));transition:width .4s}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .dot{width:24px;height:24px;border-radius:50%;background:var(--tablehi);box-shadow:0 0 0 2px #fff,0 1px 4px 2px rgba(0,0,0,.3);flex:none}
+html.light-table #play{color:var(--ink)}
+html.light-table .bar{background:rgba(255,255,255,.45)}
+html.light-table .bar button{background:rgba(0,0,0,.07);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+html.light-table .bar button[aria-pressed=true]{background:var(--honey);color:#3a2500;box-shadow:0 3px 0 #c9921a}
+html.light-table .pbar{background:rgba(0,0,0,.12)}
+html.light-table #board{background:rgba(0,0,0,.07);box-shadow:inset 0 0 0 2px rgba(0,0,0,.14),0 0 0 6px rgba(255,255,255,.35)}
+html.light-table .foot{background:rgba(255,255,255,.45)}
+html.light-table .credit{color:rgba(0,0,0,.62)}
+html.light-table .dot{box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.25)}
+.pick h3{margin:18px 0 10px;font-size:18px;font-weight:600;color:var(--muted);text-align:left}
+.pick h3:first-of-type{margin-top:4px}
 .sheet.pick{display:block;max-width:560px;padding:28px;text-align:center}
 .pick h2{margin:0 0 6px;font-size:32px;font-weight:600;color:var(--felt)}
 .pick p{margin:0 0 20px;color:var(--muted)}
 .swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .swatches button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:17px;font-weight:600;color:var(--ink);min-height:48px;padding:4px}
-.swatches i{display:block;width:72px;height:72px;max-width:100%;aspect-ratio:1;border-radius:20px;background:radial-gradient(circle at 50% 40%,var(--h),var(--c) 60%,var(--d));box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.swatches i{display:block;width:72px;height:72px;max-width:100%;aspect-ratio:1;border-radius:20px;background:radial-gradient(circle at 50% 40%,var(--h),var(--c) 60%,var(--d));box-shadow:inset 0 0 0 1px rgba(0,0,0,.1),0 4px 0 rgba(0,0,0,.18)}
 .swatches button[aria-pressed=true] i{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--honey),0 4px 0 8px rgba(0,0,0,.12)}
 #ws{position:relative;flex:1;overflow:hidden}
 #board{position:absolute;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 2px rgba(255,255,255,.2),0 0 0 6px rgba(0,0,0,.1);border-radius:4px}
@@ -138,7 +149,7 @@ footer a{color:var(--felt)}
   /* puzzle toolbar: Home and progress on one row, the four tools underneath with their labels */
   .bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
   #tableBtn{flex-direction:column;justify-content:center;gap:4px;padding:5px 10px;border-radius:16px;font-size:13px;line-height:1}#tableBtn .dot{width:20px;height:20px}
-  .swatches{gap:10px}.swatches button{font-size:15px}.sheet.pick{padding:24px 16px}
+  .swatches{gap:10px}.swatches button{font-size:15px}.swatches i{width:58px;height:58px}.pick h3{margin:12px 0 6px}.sheet.pick{padding:24px 16px}
   .tools{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   .tools button{flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:6px 2px;border-radius:16px;font-size:14px;line-height:1.1;text-align:center}
   .progress{font-size:17px}
@@ -247,7 +258,7 @@ footer a{color:var(--felt)}
     <button class="close" id="tableClose" aria-label="Close">&times;</button>
     <h2>Table color</h2>
     <p>Pick the color of the table under your puzzle.</p>
-    <div id="swatches" class="swatches"></div>
+    <div id="swatches"></div>
   </div>
 </div>
 
@@ -947,17 +958,28 @@ const TABLES = [
   ['Red', '#7a2232', '#4e1520', '#943042'],
   ['Brown', '#6a4429', '#43291a', '#82563a'],
   ['Gray', '#3a3f44', '#23272b', '#4d545a'],
-  ['Black', '#1c1e20', '#0d0e0f', '#2c2f32']
+  ['Black', '#1c1e20', '#0d0e0f', '#2c2f32'],
+  ['Cream', '#eee4cf', '#dccfb2', '#f7f0e1', 1],
+  ['Butter', '#f1e4b1', '#e0d092', '#f8efcc', 1],
+  ['Peach', '#f3d9c6', '#e3bfa6', '#f9e8dc', 1],
+  ['Pink', '#f0d6da', '#dfbac0', '#f8e7ea', 1],
+  ['Lavender', '#ddd5ee', '#c6badf', '#ebe6f6', 1],
+  ['Sky', '#cfe2ee', '#b2cddf', '#e2eef6', 1],
+  ['Mint', '#d2e9da', '#b4d5c0', '#e4f2e9', 1],
+  ['Silver', '#e1e1de', '#c9c9c5', '#efefec', 1]
 ];
 const TABLE_KEY = 'jigsaw-table';
 function setTable(name){
   const t = TABLES.find(x => x[0] === name) || TABLES[0];
   const st = document.documentElement.style;
   st.setProperty('--table', t[1]); st.setProperty('--table2', t[2]); st.setProperty('--tablehi', t[3]);
+  document.documentElement.classList.toggle('light-table', !!t[4]);
   try { localStorage.setItem(TABLE_KEY, t[0]); } catch {}
   document.querySelectorAll('#swatches button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t[0]));
 }
-$('#swatches').innerHTML = TABLES.map(([n, c, d, h]) => `<button data-t="${n}" aria-pressed="false"><i style="--c:${c};--d:${d};--h:${h}"></i>${n}</button>`).join('');
+const swatch = ([n, c, d, h]) => `<button data-t="${n}" aria-pressed="false"><i style="--c:${c};--d:${d};--h:${h}"></i>${n}</button>`;
+$('#swatches').innerHTML = `<h3>Darker</h3><div class="swatches">${TABLES.filter(t => !t[4]).map(swatch).join('')}</div>`
+  + `<h3>Lighter</h3><div class="swatches">${TABLES.filter(t => t[4]).map(swatch).join('')}</div>`;
 $('#swatches').onclick = e => { const b = e.target.closest('button'); if (!b) return; setTable(b.dataset.t); setTimeout(() => { $('#tablePick').hidden = true; }, 180); };
 $('#tableBtn').onclick = () => { $('#tablePick').hidden = false; };
 $('#tableClose').onclick = () => { $('#tablePick').hidden = true; };
